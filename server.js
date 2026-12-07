@@ -20,7 +20,7 @@ function verifyInitData(raw) {
   const authDate = Number(params.get('auth_date'));
   if (!hash || !authDate || Date.now() / 1000 - authDate > 86400 || authDate > Date.now() / 1000 + 60) return null;
   params.delete('hash');
-  const data = [...params.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) => `${k}=${v}`).join('\n');
+  const data = [...params.entries()].sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => `${k}=${v}`).join('\n');
   const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
   const expected = crypto.createHmac('sha256', secret).update(data).digest('hex');
   const a = Buffer.from(expected, 'hex'), b = Buffer.from(hash, 'hex');
@@ -57,7 +57,7 @@ if (BOT_TOKEN) {
     await ctx.reply('Добро пожаловать в GazyavaKaz! Нажмите кнопку, чтобы открыть приложение.', { reply_markup: keyboard });
   });
   bot.catch(err => app.log.error(err, 'Telegram bot error'));
-  bot.start({ onStart: info => app.log.info({ username: info.username }, 'Telegram bot polling started') }).catch(err => app.log.error(err, 'Bot polling failed'));
+  bot.api.deleteWebhook({ drop_pending_updates: true }).then(() => bot.start({ onStart: info => app.log.info({ username: info.username }, 'Telegram bot polling started') })).catch(err => app.log.error(err, 'Bot polling failed'));
 }
 
 const stop = async () => { if (bot) await bot.stop(); await app.close(); process.exit(0); };
