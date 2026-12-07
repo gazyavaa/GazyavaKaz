@@ -71,6 +71,7 @@ body{background:radial-gradient(ellipse at 50% -8%,rgba(255,30,45,.18),transpare
 </main>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+if(tg?.initData){fetch('/api/me',{headers:{'x-telegram-init-data':tg.initData}}).then(r=>r.ok?r.json():null).then(data=>{if(data?.user?.first_name){const el=document.querySelector('.brand b');if(el)el.textContent='GazyavaKaz · '+data.user.first_name;}}).catch(()=>{});}
 let balance=500,chance=25,selected=1,level=0,rocketTimer=null,rocketValue=1,rocketActive=false;
 const gifts=[['Plush Pepe','100','🐸'],['Durov’s Cap','120','🧢'],['Precious Peach','150','🍑'],['Desk Calendar','90','📅'],['Jelly Bunny','110','🐰'],['Toy Bear','130','🧸']];
 function money(n){balance=Math.max(0,balance+n);document.getElementById('balance').textContent=balance}
